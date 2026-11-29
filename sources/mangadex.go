@@ -210,6 +210,7 @@ func (m *MangaDex) Fetch(seed bool) ([]Item, error) {
 					Title: title, URL: "https://mangadex.org/title/" + mangaID,
 					CoverURL:    cover,
 					Chapter:     chLabel,
+					Resurfaced:  !IsFirstChapter(chLabel),
 					Description: desc,
 					Genres:      genres,
 					Collabs:     groups,

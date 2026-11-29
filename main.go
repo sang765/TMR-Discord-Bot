@@ -21,7 +21,7 @@ import (
 	"tmr-bot/store"
 )
 
-var version = "1.5.0"
+var version = "1.5.1"
 
 func main() {
 	cfgPath := flag.String("config", "config/config.yml", "đường dẫn file config")
@@ -653,7 +653,7 @@ var sourceColors = map[string]int{
 //
 // Truyện mới (mẫu mới theo Sáng):
 //
-//	│ # Truyện mới đã cập bến rồi đây
+//	│ # Truyện mới đã cập bến rồi đây (hoặc "# Đã cập nhật" nếu resurfaced)
 //	│ **🏷️ Tên:** ...
 //	│ **📃 Mô tả:** ...
 //	│ **🤝 Collab với:** (nếu có) — [Nhóm](link)
@@ -666,7 +666,13 @@ func buildMessage(roleID string, it sources.Item) discord.Message {
 
 	var head string
 	if it.Kind == sources.KindNewSeries {
-		head = "# Truyện mới đã cập bến rồi đây\n" +
+		heading := "Truyện mới đã cập bến rồi đây"
+		if it.Resurfaced {
+			// Lần đầu bot thấy series nhưng không phải chap 1 — tránh gắn
+			// mác "truyện mới" cho bộ đã ra chap từ mấy tháng trước.
+			heading = "Đã cập nhật"
+		}
+		head = "# " + heading + "\n" +
 			"**🏷️ Tên:** " + it.Title + "\n" +
 			"**📃 Mô tả:**\n" + Truncate(it.Description, 400)
 		if len(it.Genres) > 0 {

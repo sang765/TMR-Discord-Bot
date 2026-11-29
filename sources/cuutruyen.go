@@ -201,9 +201,10 @@ func (c *CuuTruyen) Fetch(seed bool) ([]Item, error) {
 			items = append(items, Item{
 				Source: "cuutruyen", Team: TeamName(c.TeamID), Kind: KindNewSeries,
 				Title: it.title, URL: it.mangaURL,
-				CoverURL:  it.cover,
-				Chapter:   chLabel,
-				Published: pub,
+				CoverURL:   it.cover,
+				Chapter:    chLabel,
+				Resurfaced: !IsFirstChapter(chLabel),
+				Published:  pub,
 			})
 			continue
 		}

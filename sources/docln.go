@@ -229,11 +229,16 @@ func (d *DocLn) Fetch(seed bool) ([]Item, error) {
 
 		if !seenSeries {
 			if !seed {
+				resurfaced := false
+				if len(chaps) > 0 {
+					resurfaced = !IsFirstChapter(chaps[len(chaps)-1].Label)
+				}
 				items = append(items, Item{
 					Source: "docln", Team: TeamName(d.GroupID), Kind: KindNewSeries,
 					Title: s.Title, URL: s.URL,
-					CoverURL: cover,
-					Subtitle: Truncate(desc, 250),
+					CoverURL:   cover,
+					Subtitle:   Truncate(desc, 250),
+					Resurfaced: resurfaced,
 					// dùng lần cập nhật cuối làm mốc tuổi; series cũ quá sẽ bị filter
 					Published: s.LastUpdate,
 				})

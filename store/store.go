@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 )
@@ -96,7 +97,7 @@ func (s *Store) Save(path string) error {
 	cutoff := time.Now().Add(-45 * 24 * time.Hour)
 	for _, m := range []map[string]time.Time{s.st.Seen, s.st.Announced} {
 		for k, t := range m {
-			if t.Before(cutoff) {
+			if !isSeriesKey(k) && t.Before(cutoff) {
 				delete(m, k)
 			}
 		}
@@ -118,6 +119,18 @@ func (s *Store) Save(path string) error {
 		return err
 	}
 	return os.Rename(tmp, path)
+}
+
+// isSeriesKey nhận diện các key "đã thấy series" (khác với key chap).
+// Không prune mấy key này: nếu một bộ truyện ngủ đông >45 ngày rồi lên chap
+// mới, mất key series sẽ khiến bot báo nhầm "truyện mới" từ đầu.
+func isSeriesKey(k string) bool {
+	for _, p := range []string{"moe:m:", "md:m:", "ct:m:", "docln:s:"} {
+		if strings.HasPrefix(k, p) {
+			return true
+		}
+	}
+	return false
 }
 
 // Seen reports whether key exists.

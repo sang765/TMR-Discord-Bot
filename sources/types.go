@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -32,12 +33,38 @@ type Item struct {
 	CoverURL string // optional cover image
 	Subtitle string // optional extra text (chapter title, team note...)
 
+	// Resurfaced: lần đầu bot thấy series nhưng bản cập nhật không phải chap 1
+	// (bộ truyện cũ im lìm rồi lên chap mới). Vẫn dùng card đẹp, nhưng tiêu đề
+	// là "Đã cập nhật" thay vì "Truyện mới" để không hiểu nhầm ngày release.
+	Resurfaced bool `json:"resurfaced,omitempty"`
+
 	// New-series card: mô tả bộ truyện + các nhóm dịch cùng làm (collab).
 	Description string            `json:"description,omitempty"`
 	Genres      []string          `json:"genres,omitempty"`  // thể loại / tag
 	Collabs     []TranslationTeam `json:"collabs,omitempty"` // không tính nhóm mình
 
 	Published time.Time
+}
+
+// chapterNoRe nhận số chương trong các dạng label hay gặp:
+// "Chương 3", "Ch 3", "Ch. 3 — Tiêu đề", "Chapter 12".
+var chapterNoRe = regexp.MustCompile(`(?i)(?:chương|chapter|ch)\.?\s*(\d+)`)
+
+// IsFirstChapter reports whether a chapter label is chapter 1 (or has no
+// usable number / is a oneshot). Fetchers use it to flag a first-sighted
+// series that is actually an old series resurfacing with a later chapter.
+func IsFirstChapter(label string) bool {
+	if strings.TrimSpace(label) == "" {
+		return true
+	}
+	if strings.Contains(strings.ToLower(label), "oneshot") {
+		return true
+	}
+	m := chapterNoRe.FindStringSubmatch(label)
+	if m == nil {
+		return true // không đọc được số chương -> coi như mới cho an toàn
+	}
+	return m[1] == "1"
 }
 
 // TranslationTeam là một nhóm dịch khác cùng làm bộ truyện (collab).

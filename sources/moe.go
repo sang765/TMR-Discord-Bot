@@ -190,6 +190,10 @@ func (m *Moe) Fetch(seed bool) ([]Item, error) {
 				continue
 			}
 			meta := metaOf(it.mangaPath)
+			chapText := it.chapLabel
+			if strings.HasPrefix(chapText, "Ch ") {
+				chapText = "Chương " + strings.TrimSpace(strings.TrimPrefix(chapText, "Ch "))
+			}
 			items = append(items, Item{
 				Source: "moe", Team: TeamName(m.TeamPath), Kind: KindNewSeries,
 				Title:       it.title,
@@ -198,13 +202,9 @@ func (m *Moe) Fetch(seed bool) ([]Item, error) {
 				Description: meta.Desc,
 				Genres:      meta.Genres,
 				Collabs:     meta.Collab,
-				Chapter: func() string {
-					if strings.HasPrefix(it.chapLabel, "Ch ") {
-						return "Chương " + strings.TrimSpace(strings.TrimPrefix(it.chapLabel, "Ch "))
-					}
-					return it.chapLabel
-				}(),
-				Published: pub,
+				Chapter:     chapText,
+				Resurfaced:  !IsFirstChapter(chapText),
+				Published:   pub,
 			})
 			continue
 		}
