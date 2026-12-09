@@ -64,7 +64,7 @@ streak:
   role_id: "1444365043667046522" # Con Dân Tích Cực
   days: 3
   backfill_days: 7               # lần đầu quét ngược 7 ngày
-  announce: true
+  announce: false
   announce_channel: "1450210927101083799" # 📢 server-update
   # Chỉ loại các kênh công cụ/đăng tin — mọi text channel khác đều được tính.
   exclude:
