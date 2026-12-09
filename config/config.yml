@@ -77,3 +77,15 @@ streak:
     - "1422046532118777996"      # bằng-chứng-trao-thưởng
     - "1442588987737768027"      # khu-lệnh-bot
     - "1450210927101083799"      # server-update (announcement, đã loại theo type)
+
+# Tự đăng bài mới của Facebook Page lên Discord.
+# FB chặn scraping nặc danh (login wall) nên CẦN một trong hai:
+#   access_token: Graph API token (Page/User token có pages_read_engagement)
+#   cookie:       cookie mbasic của tài khoản, dạng "c_user=...; xs=..."
+facebook:
+  enabled: true
+  page_url: "https://www.facebook.com/profile.php?id=61583388442833"
+  channel_id: "1580109886619000886"
+  role_id: "1580109173922992339"
+  access_token: ""   # hoặc đặt FB_ACCESS_TOKEN trong .env
+  cookie: ""

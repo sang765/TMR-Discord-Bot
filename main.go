@@ -21,7 +21,7 @@ import (
 	"tmr-bot/store"
 )
 
-var version = "1.5.1"
+var version = "1.6.0"
 
 func main() {
 	cfgPath := flag.String("config", "config/config.yml", "đường dẫn file config")
@@ -174,6 +174,14 @@ func buildFetchers(cfg *Config) []sources.Fetcher {
 				Store: sharedStore{}, UseJina: cfg.CuuTruyenJina,
 			})
 		}
+	}
+	if cfg.Facebook.Enabled && cfg.Facebook.PageURL != "" {
+		f = append(f, &sources.Facebook{
+			PageURL: cfg.Facebook.PageURL,
+			Token:   cfg.Facebook.AccessToken,
+			Cookie:  cfg.Facebook.Cookie,
+			Store:   sharedStore{},
+		})
 	}
 	return f
 }
@@ -524,6 +532,8 @@ func (a *app) announce(it sources.Item) error {
 		channelID = a.currentCfg().Channels.NovelChap
 	case it.Source == "docln":
 		channelID = a.currentCfg().Channels.NovelNew
+	case it.Source == "facebook":
+		channelID = a.currentCfg().Facebook.ChannelID
 	case it.Kind == sources.KindChapter:
 		channelID = a.currentCfg().Channels.MangaChap
 	default:
@@ -533,7 +543,11 @@ func (a *app) announce(it sources.Item) error {
 		return fmt.Errorf("chưa cấu hình kênh cho %s/%v", it.Source, it.Kind)
 	}
 
-	msg := buildMessage(a.currentCfg().RoleID, it)
+	roleID := a.currentCfg().RoleID
+	if it.Source == "facebook" && a.currentCfg().Facebook.RoleID != "" {
+		roleID = a.currentCfg().Facebook.RoleID
+	}
+	msg := buildMessage(roleID, it)
 	srcName := sourceNames[it.Source]
 
 	if a.currentCfg().MergeLinks {
@@ -634,6 +648,7 @@ var sourceNames = map[string]string{
 	"mangadex":  "MangaDex",
 	"moe":       "Mòe Truyện",
 	"cuutruyen": "Cứu Truyện",
+	"facebook":  "Facebook",
 }
 
 var sourceColors = map[string]int{
@@ -641,6 +656,7 @@ var sourceColors = map[string]int{
 	"mangadex":  0xFF67A0,
 	"moe":       0xF39C12,
 	"cuutruyen": 0x2ECC71,
+	"facebook":  0x1877F2,
 }
 
 // buildMessage renders a Components V2 message (embed V2):
@@ -665,7 +681,9 @@ func buildMessage(roleID string, it sources.Item) discord.Message {
 	role := discord.MentionRole(roleID)
 
 	var head string
-	if it.Kind == sources.KindNewSeries {
+	if it.Kind == sources.KindPost {
+		head = "# 📘 Bài mới trên Facebook\n" + Truncate(it.Description, 900)
+	} else if it.Kind == sources.KindNewSeries {
 		heading := "Truyện mới đã cập bến rồi đây"
 		if it.Resurfaced {
 			// Lần đầu bot thấy series nhưng không phải chap 1 — tránh gắn

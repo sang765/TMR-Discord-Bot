@@ -20,6 +20,8 @@ const (
 	KindChapter Kind = iota
 	// KindNewSeries is a brand new series by the team.
 	KindNewSeries
+	// KindPost là một bài đăng (Facebook page post).
+	KindPost
 )
 
 // Item is one scraped update from any source.

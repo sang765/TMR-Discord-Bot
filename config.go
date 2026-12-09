@@ -84,29 +84,40 @@ type Config struct {
 		Announce     bool     `yaml:"announce"`      // báo khi cấp role
 		AnnounceCh   string   `yaml:"announce_channel"`
 	} `yaml:"streak"`
+
+	// Facebook page posts → Discord. Scraping nặc danh bị FB chặn nên cần
+	// access_token (Graph API, ổn định nhất) hoặc cookie mbasic.
+	Facebook struct {
+		Enabled     bool   `yaml:"enabled"`
+		PageURL     string `yaml:"page_url"`
+		ChannelID   string `yaml:"channel_id"`
+		RoleID      string `yaml:"role_id"`
+		AccessToken string `yaml:"access_token"`
+		Cookie      string `yaml:"cookie"`
+	} `yaml:"facebook"`
 }
 
 // LoadConfig reads config.yml, then applies env overrides.
 func LoadConfig(path string) (*Config, error) {
 	cfg := &Config{
-		PollIntervalMin: 15,
-		MaxAgeHours:     72,
-		DedupHours:      6,
-		MergeLinks:      true,
-		DocLnPages:      2,
-		MangaDexLimit:   50,
-		DocLnGroupIDs:   []string{"3474"},
+		PollIntervalMin:  15,
+		MaxAgeHours:      72,
+		DedupHours:       6,
+		MergeLinks:       true,
+		DocLnPages:       2,
+		MangaDexLimit:    50,
+		DocLnGroupIDs:    []string{"3474"},
 		MangaDexGroupIDs: []string{"1a653584-126f-4775-9af8-e06e250ad829"},
-		MoeTeamPaths:    []string{"/team/256/the-mavericks"},
+		MoeTeamPaths:     []string{"/team/256/the-mavericks"},
 		CuuTruyenTeamIDs: []string{"+695"},
-		CuuTruyenBase:   "https://cuutruyen.net",
-		DocLnBase:       "https://docln.sbs",
-		MoeBase:         "https://truyen.moe",
-		EnableDocLn:     true,
-		EnableMangaDex:  true,
-		EnableMoe:       true,
-		EnableCuuTruyen: true,
-		StatusNotices:   true,
+		CuuTruyenBase:    "https://cuutruyen.net",
+		DocLnBase:        "https://docln.sbs",
+		MoeBase:          "https://truyen.moe",
+		EnableDocLn:      true,
+		EnableMangaDex:   true,
+		EnableMoe:        true,
+		EnableCuuTruyen:  true,
+		StatusNotices:    true,
 	}
 	cfg.Streak.Enabled = true
 	cfg.Streak.RoleID = "1444365043667046522" // Con Dân Tích Cực
@@ -168,6 +179,9 @@ func LoadConfig(path string) (*Config, error) {
 	}
 	if v := os.Getenv("STREAK_ROLE_ID"); v != "" {
 		cfg.Streak.RoleID = v
+	}
+	if v := os.Getenv("FB_ACCESS_TOKEN"); v != "" {
+		cfg.Facebook.AccessToken = v
 	}
 	if v := os.Getenv("STREAK_DAYS"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
