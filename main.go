@@ -21,7 +21,7 @@ import (
 	"tmr-bot/store"
 )
 
-var version = "1.6.0"
+var version = "1.6.1"
 
 func main() {
 	cfgPath := flag.String("config", "config/config.yml", "đường dẫn file config")
@@ -41,6 +41,10 @@ func main() {
 	if *check {
 		os.Exit(runCheck(*cfgPath))
 	}
+
+	// Log theo giờ VN: Go trên Termux không resolve được TZ=Etc/GMT-7 (thiếu
+	// zoneinfo), nên log rơi về UTC và lệch 7 tiếng — dễ đọc sai là bot treo.
+	time.Local = tzVN
 
 	loadDotEnv(".env")
 
