@@ -317,6 +317,10 @@ func (f *Facebook) Fetch(seed bool) ([]Item, error) {
 	return items, nil
 }
 
+// ProbeUnavailable báo hiệu fetcher chưa có credential — probe SKIP thay vì
+// FAIL (repo config không giữ token vì lý do bảo mật; bot thật chạy nơi khác).
+func (f *Facebook) ProbeUnavailable() bool { return f.Token == "" && f.Cookie == "" }
+
 // Probe kiểm tra fetchPosts hoạt động (credential hợp lệ, parse được bài).
 func (f *Facebook) Probe() (int, error) {
 	posts, err := f.fetchPosts()

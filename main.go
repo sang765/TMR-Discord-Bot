@@ -121,6 +121,10 @@ func runCheck(cfgPath string) int {
 	fmt.Printf("tmr-bot %s — probe cấu trúc %d nguồn\n", version, len(fetchers))
 	failed := 0
 	for _, f := range fetchers {
+		if sk, ok := f.(interface{ ProbeUnavailable() bool }); ok && sk.ProbeUnavailable() {
+			fmt.Printf("  %-12s SKIP  (chưa cấu hình credential trên máy này)\n", f.Name())
+			continue
+		}
 		p, ok := f.(interface{ Probe() (int, error) })
 		if !ok {
 			fmt.Printf("  %-12s SKIP  (fetcher không hỗ trợ probe)\n", f.Name())
