@@ -84,8 +84,8 @@ streak:
 #   cookie:       cookie mbasic của tài khoản, dạng "c_user=...; xs=..."
 facebook:
   enabled: true
-  page_url: "https://www.facebook.com/profile.php?id=61583388442833"
+  page_url: "https://www.facebook.com/profile.php?id=884685828056437" # The Mavericks
   channel_id: "1580109886619000886"
   role_id: "1580109173922992339"
-  access_token: ""   # hoặc đặt FB_ACCESS_TOKEN trong .env
+  access_token: ""   # hoặc đặt FB_ACCESS_TOKEN trong .env — KHÔNG commit token!
   cookie: ""
